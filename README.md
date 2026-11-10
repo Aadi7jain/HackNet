@@ -74,4 +74,4 @@ All network activities are simulated within the game.
 
 CSC 2210 - Procedural and Object-Oriented C++
 
-Fall 2026
+Fall 2026     
