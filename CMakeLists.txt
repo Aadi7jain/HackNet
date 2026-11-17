@@ -1,5 +1,5 @@
 
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.16)
 
 project(HackNet)
 
@@ -12,8 +12,7 @@ add_executable(HackNet
         src/Device.cpp
         src/Network.cpp
         src/CommandParser.cpp
+        src/Mission.cpp
 )
 
-target_include_directories(HackNet PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
+target_include_directories(HackNet PRIVATE include)
