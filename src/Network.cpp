@@ -1,33 +1,22 @@
+/**
+ * @file    Network.cpp
+ * @brief   Implementation of the Network class.
+ * @author  Aadi Jain
+ * @course  CSC 2210 - Procedural and Object-Oriented C++, Fall 2026
+ */
 
 #include "Network.h"
-#include <iostream>
 
-// Add a virtual device to the network
+#include <sstream>
+
 void Network::addDevice(const Device& device) {
     devices_.push_back(device);
 }
 
-// Display all devices in the network
-void Network::scan() const {
-    std::cout << "\nScanning virtual network...\n";
-
-    if (devices_.empty()) {
-        std::cout << "No devices found.\n";
-        return;
-    }
-
-    std::cout << devices_.size() << " device(s) discovered:\n\n";
-
-    for (const Device& device : devices_) {
-        std::cout << "Device ID: " << device.getId()
-                  << " | Type: " << device.getType()
-                  << "\n";
-    }
-}
-
-// Search for a device using its ID
-const Device* Network::findDevice(const std::string& id) const {
-    for (const Device& device : devices_) {
+Device* Network::findDevice(
+    const std::string& id
+) {
+    for (auto& device : devices_) {
         if (device.getId() == id) {
             return &device;
         }
@@ -36,7 +25,46 @@ const Device* Network::findDevice(const std::string& id) const {
     return nullptr;
 }
 
-// Return the number of devices
-int Network::getDeviceCount() const {
-    return static_cast<int>(devices_.size());
+const Device* Network::findDevice(
+    const std::string& id
+) const {
+    for (const auto& device : devices_) {
+        if (device.getId() == id) {
+            return &device;
+        }
+    }
+
+    return nullptr;
+}
+
+std::size_t Network::getDeviceCount() const {
+    return devices_.size();
+}
+
+const std::vector<Device>& Network::getDevices() const {
+    return devices_;
+}
+
+std::string Network::scan() const {
+    std::ostringstream output;
+
+    output << "Scanning virtual network...\n";
+    output << devices_.size()
+           << " devices discovered.\n\n";
+
+    for (const auto& device : devices_) {
+        output << device.getId()
+               << " - "
+               << device.getType()
+               << "\n";
+    }
+
+    output << "\nInspect devices to discover "
+           << "their security status.";
+
+    return output.str();
+}
+
+void Network::clear() {
+    devices_.clear();
 }

@@ -19,3 +19,6 @@ Makefile
 # Temporary files
 *.tmp
 *.log
+
+# Saved player scores (local to each machine)
+data/

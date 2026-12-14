@@ -1,24 +1,34 @@
+/**
+ * @file    Player.cpp
+ * @brief   Implementation of the Player class.
+ * @author  Parnika Settipalli
+ * @course  CSC 2210 - Procedural and Object-Oriented C++, Fall 2026
+ */
 
-#include "../include/Player.h"
+#include "Player.h"
 
-// Constructor: initialize the player's name and score.
 Player::Player(const std::string& name)
     : name_(name), score_(0) {
 }
 
-// Return the player's name.
-std::string Player::getName() const {
+const std::string& Player::getName() const {
     return name_;
 }
 
-// Return the player's current score.
+void Player::setName(const std::string& name) {
+    name_ = name;
+}
+
 int Player::getScore() const {
     return score_;
 }
 
-// Increase the player's score.
 void Player::addScore(int points) {
     if (points > 0) {
         score_ += points;
     }
+}
+
+void Player::resetScore() {
+    score_ = 0;
 }

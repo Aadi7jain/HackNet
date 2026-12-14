@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<!--
+  @file    index.html
+  @brief   Page structure for the HackNet dashboard.
+  @author  Aadi Jain
+  @course  CSC 2210 - Procedural and Object-Oriented C++, Fall 2026
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HackNet | Investigation Console</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+    <link rel="stylesheet" href="/style.css?v=14">
+    <script src="/app.js?v=14" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="4"/>
+            <circle cx="5" cy="7" r="2.5"/>
+            <circle cx="27" cy="7" r="2.5"/>
+            <circle cx="5" cy="25" r="2.5"/>
+            <circle cx="27" cy="25" r="2.5"/>
+            <path d="M7 8.5 13 14M25 8.5 19 14M7 23.5 13 18M25 23.5 19 18"/>
+        </svg>
+        <div>
+            <h1>HackNet</h1>
+            <p>Network investigation simulator</p>
+        </div>
+    </div>
+
+    <div class="score" aria-label="Investigator score">
+        <div class="score-figures">
+            <span id="player-score">0</span>
+            <span class="score-max">of <span id="max-score">500</span> points</span>
+        </div>
+        <div class="score-track"><div id="score-fill"></div></div>
+    </div>
+
+    <div class="topbar-actions">
+        <span id="server-status" class="link-status">Connecting to engine</span>
+        <button id="player-chip" class="player-chip" type="button"
+                aria-label="Change investigator name">
+            <span id="player-name">Not logged in</span>
+            <span id="player-best" class="player-best"></span>
+        </button>
+        <button id="new-game-button" class="btn btn-quiet" type="button">
+            Start new investigation
+        </button>
+    </div>
+</header>
+
+<div class="layout">
+
+    <div class="sidebar">
+    <!-- Case file: the two missions as one ordered sequence -->
+    <aside class="casefile" aria-label="Case file">
+        <h2>Case file</h2>
+
+        <section class="mission" id="mission-1">
+            <h3>Operation Network Breach</h3>
+            <p>One server has a weakness. Find it before someone else does.</p>
+            <ol class="steps" start="1">
+                <li id="step-identify">
+                    <span class="step-name">Identify the vulnerable server</span>
+                    <span class="step-points">100 pts</span>
+                </li>
+                <li id="step-convert">
+                    <span class="step-name">Solve the number conversion</span>
+                    <span class="step-points">150 pts</span>
+                </li>
+            </ol>
+        </section>
+
+        <section class="mission" id="mission-2">
+            <h3>Operation Ghost Trace</h3>
+            <p>The breach was patched too late. Follow the intruder's trail.</p>
+            <ol class="steps" start="3">
+                <li id="step-trace">
+                    <span class="step-name">Trace the attacker's IP</span>
+                    <span class="step-points">100 pts</span>
+                </li>
+                <li id="step-decrypt">
+                    <span class="step-name">Decrypt the intercepted message</span>
+                    <span class="step-points">150 pts</span>
+                </li>
+            </ol>
+        </section>
+
+        <div class="next-step" aria-live="polite">
+            <h3>Next move</h3>
+            <p id="next-step-text">Scan the network to begin.</p>
+        </div>
+    </aside>
+
+    <!-- Saved scores -->
+    <section class="panel leaderboard" aria-labelledby="leaderboard-title">
+        <div class="panel-head">
+            <div>
+                <h2 id="leaderboard-title">Leaderboard</h2>
+                <p>Best saved game for each investigator</p>
+            </div>
+        </div>
+        <ol id="leaderboard-list" class="board"></ol>
+        <p id="leaderboard-empty" class="board-empty">
+            No saved scores yet. Finish a step while logged in to get on the board.
+        </p>
+    </section>
+    </div>
+
+    <main class="workspace">
+
+        <!-- Network map -->
+        <section class="panel map-panel" aria-labelledby="map-title">
+            <div class="panel-head">
+                <div>
+                    <h2 id="map-title">Network map</h2>
+                    <p>Select a device to inspect or connect to it.</p>
+                </div>
+                <button class="btn btn-primary" type="button" data-command="scan">
+                    Scan network
+                </button>
+            </div>
+
+            <div class="map-body">
+                <svg id="network-map" viewBox="0 0 720 340" role="img"
+                     aria-label="Diagram of the simulated network"></svg>
+
+                <div class="device-detail" id="device-detail">
+                    <p class="detail-empty">No device selected.</p>
+                </div>
+            </div>
+
+            <ul class="legend" aria-label="Map legend">
+                <li><span class="dot dot-unknown"></span>Not inspected</li>
+                <li><span class="dot dot-secure"></span>Secure</li>
+                <li><span class="dot dot-vulnerable"></span>Vulnerable</li>
+                <li><span class="dot dot-connected"></span>Your connection</li>
+            </ul>
+        </section>
+
+        <!-- Workbench: whatever puzzle is active right now -->
+        <section class="panel workbench" id="workbench" aria-labelledby="workbench-title">
+            <div class="panel-head">
+                <div>
+                    <h2 id="workbench-title">Workbench</h2>
+                    <p id="workbench-subtitle">Puzzles appear here as you unlock them.</p>
+                </div>
+                <span id="workbench-state" class="state-tag">Locked</span>
+            </div>
+
+            <div id="workbench-body"></div>
+        </section>
+
+        <!-- Router logs (Mission 2 evidence) -->
+        <section class="panel logs-panel" id="logs-panel" hidden aria-labelledby="logs-title">
+            <div class="panel-head">
+                <div>
+                    <h2 id="logs-title">ROUTER-01 traffic log</h2>
+                    <p>Select a row to copy its source IP into the trace form.</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="log-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Time</th>
+                        <th scope="col">Source IP</th>
+                        <th scope="col">Target</th>
+                        <th scope="col">Protocol</th>
+                        <th scope="col">Result</th>
+                    </tr>
+                    </thead>
+                    <tbody id="log-rows"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Terminal -->
+        <section class="terminal" aria-labelledby="terminal-title">
+            <div class="terminal-head">
+                <h2 id="terminal-title">Terminal</h2>
+                <div class="quick-commands">
+                    <button type="button" data-command="help">help</button>
+                    <button type="button" data-command="mission">mission</button>
+                    <button type="button" data-command="challenge">challenge</button>
+                    <button type="button" data-command="status">status</button>
+                    <button type="button" id="clear-console">clear</button>
+                </div>
+            </div>
+
+            <pre id="console-output" tabindex="0">HackNet engine starting.
+Type help to see every command.</pre>
+
+            <form id="command-form" autocomplete="off">
+                <label for="command-input" class="prompt">investigator@hacknet:~$</label>
+                <input type="text" id="command-input" spellcheck="false"
+                       placeholder="type a command" required>
+                <button type="submit" class="btn btn-run">Run</button>
+            </form>
+        </section>
+
+    </main>
+</div>
+
+<!-- Name prompt -->
+<dialog id="login-dialog" class="login-dialog" aria-labelledby="login-title">
+    <form id="login-form" method="dialog" novalidate>
+        <h2 id="login-title">Who's investigating?</h2>
+        <p>Your name goes on the leaderboard. Scores save automatically
+            each time you earn points.</p>
+
+        <label for="login-name">Investigator name</label>
+        <input id="login-name" type="text" maxlength="16" autocomplete="nickname"
+               spellcheck="false" pattern="[A-Za-z0-9_\-]{2,16}" required>
+        <p class="login-rule">2 to 16 letters, numbers, _ or -. No spaces.</p>
+        <p id="login-error" class="feedback error" aria-live="polite"></p>
+
+        <div class="login-actions">
+            <button type="button" id="login-skip" class="btn btn-quiet">Play without saving</button>
+            <button type="submit" class="btn btn-primary">Save name</button>
+        </div>
+    </form>
+</dialog>
+
+</body>
+</html>

@@ -1,3 +1,9 @@
+/**
+ * @file    CommandParser.cpp
+ * @brief   Implementation of the CommandParser class.
+ * @author  Parnika Settipalli
+ * @course  CSC 2210 - Procedural and Object-Oriented C++, Fall 2026
+ */
 
 #include "CommandParser.h"
 
@@ -5,24 +11,32 @@
 #include <algorithm>
 #include <cctype>
 
-// Extract the command from user input
-std::string CommandParser::parseCommand(const std::string& input) const {
+std::string CommandParser::parseCommand(
+    const std::string& input
+) const {
     std::istringstream stream(input);
+
     std::string command;
 
     stream >> command;
 
-    // Convert the command to lowercase
-    std::transform(command.begin(), command.end(), command.begin(),
-                   [](unsigned char c) {
-                       return static_cast<char>(std::tolower(c));
-                   });
+    std::transform(
+        command.begin(),
+        command.end(),
+        command.begin(),
+        [](unsigned char character) {
+            return static_cast<char>(
+                std::tolower(character)
+            );
+        }
+    );
 
     return command;
 }
 
-// Extract an optional argument from user input
-std::string CommandParser::parseArgument(const std::string& input) const {
+std::string CommandParser::parseArgument(
+    const std::string& input
+) const {
     std::istringstream stream(input);
 
     std::string command;
